@@ -1,5 +1,6 @@
 {
  "name": "Bardwell Valley Golf Club",
+ "short": "Bardwell Valley",
  "source": "bhb-gps public/courses/bardwell-valley.json v1.0.0",
  "holes": [
   {

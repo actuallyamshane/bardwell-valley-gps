@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f1513">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Bardwell Valley GPS</title>
+<title>Golf GPS</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -55,6 +55,9 @@ h2{font-size:15px;font-weight:500;color:var(--mute);margin:20px 4px 8px}
 .suggest{display:none;background:#15241d;border:1px solid var(--g);border-radius:18px;padding:10px 14px;margin-top:10px;align-items:center;gap:10px}
 .suggest.on{display:flex}.suggest span{flex:1;font-size:15px}
 .cn{font-size:14px;color:#c5d0cb;background:var(--s1);border-radius:18px;padding:12px 14px;margin:10px 0 0}
+.crs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--s1);border-radius:24px;padding:4px;margin:0 0 10px}
+.crs button{border:0;background:none;color:var(--mute);min-height:40px}
+.crs button.on{background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .empty{background:var(--s1);border-radius:22px;padding:18px;font-size:15px;color:#c5d0cb}
 details{margin-top:24px;background:var(--s1);border-radius:22px;padding:4px 16px}
 summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:500}
@@ -70,6 +73,7 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background
 </head>
 <body>
 <main>
+<div class="crs" id="crs" role="group" aria-label="Course"></div>
 <div class="bar">
  <button class="nav" id="prev" aria-label="Previous hole">‹</button>
  <div class="hole"><b id="hn">Hole –</b><span id="hp">Loading course</span></div>
@@ -95,7 +99,7 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background
 
 <details id="setup">
  <summary>Map the course</summary>
- <p class="note">Stand on the spot, wait for a green GPS dot, then tap the pin. Saved on this phone. Copy the result to me and I'll add it to the app for good.</p>
+ <p class="note">Pins save to the course picked at the top. Stand on the spot, wait for a green GPS dot, then tap the pin. Saved on this phone. Copy the result to me and I'll add it to the app for good.</p>
  <div class="row"><label for="par">Par</label><select id="par"><option>3</option><option selected>4</option><option>5</option></select></div>
  <div class="pins">
   <button data-k="tee">Tee</button><button data-k="c">Green centre</button>
@@ -110,9 +114,13 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background
 <script>
 {
 const $=id=>document.getElementById(id);
-let clubs=[],course={name:'',holes:[]},local={},h=1,pos=null,mark=null;
-try{local=JSON.parse(localStorage.getItem('pins')||'{}');mark=JSON.parse(localStorage.getItem('mark')||'null');h=+localStorage.getItem('hole')||1}catch(e){}
-const save=()=>{try{localStorage.setItem('pins',JSON.stringify(local));localStorage.setItem('hole',h);localStorage.setItem('mark',JSON.stringify(mark))}catch(e){}};
+// courses: data comes from the bhb-gps repo via tools/convert_bhb.py. Bardwell keeps the original storage keys.
+const COURSES=[{id:'bardwell-valley',file:'course.json',short:'Bardwell Valley',key:''},{id:'marrickville',file:'course-marrickville.json',short:'Marrickville',key:'marrickville.'}];
+let clubs=[],course={name:'',holes:[]},local={},h=1,pos=null,mark=null,cur=COURSES[0],data={};
+try{cur=COURSES.find(c=>c.id===localStorage.getItem('course'))||COURSES[0]}catch(e){}
+const load=()=>{try{local=JSON.parse(localStorage.getItem(cur.key+'pins')||'{}');mark=JSON.parse(localStorage.getItem(cur.key+'mark')||'null');h=+localStorage.getItem(cur.key+'hole')||1}catch(e){local={};mark=null;h=1}};
+load();
+const save=()=>{try{localStorage.setItem(cur.key+'pins',JSON.stringify(local));localStorage.setItem(cur.key+'hole',h);localStorage.setItem(cur.key+'mark',JSON.stringify(mark));localStorage.setItem('course',cur.id)}catch(e){}};
 
 // distance in metres between [lat,lon] pairs
 const R=6371000,rad=x=>x*Math.PI/180;
@@ -121,6 +129,7 @@ const dist=(a,b)=>{const dl=rad(b[0]-a[0]),dn=rad(b[1]-a[1]);const s=Math.sin(dl
 // course hole merged with pins saved on this phone
 const hole=n=>{const base=course.holes.find(x=>x.n===n)||{n,green:{},hazards:[]};const l=local[n]||{};
  return{n,note:base.note,check:base.check,par:l.par||base.par,tee:l.tee||base.tee,green:{...base.green,...(l.green||{})},hazards:[...(base.hazards||[]),...(l.hazards||[])]}};
+const mid=c=>{const t=(c.holes||[]).map(x=>x.tee).filter(Boolean);return t.length?[t.reduce((a,x)=>a+x[0],0)/t.length,t.reduce((a,x)=>a+x[1],0)/t.length]:null};
 const count=()=>Math.max(18,...course.holes.map(x=>x.n),...Object.keys(local).map(Number));
 
 // club and swing advice
@@ -141,11 +150,13 @@ const tip=(p,v)=>{
  if(pct>=45)return{pct,name:'Quarter swing',det:`${diff} your average. Hands to hip height (8 o'clock).`};
  return{pct,name:'Pitch or chip',det:`${diff} your average. Short pitch, hands knee to hip height.`};
 };
-const pickFor=v=>P.find(x=>v>=x.lo&&v<=x.hi);
+const pickFor=v=>v<=400?P.find(x=>v>=x.lo&&v<=x.hi):null;
 
 const ring=f=>{const r=80,L=2*Math.PI*r;$('ring').innerHTML=`<circle cx="90" cy="90" r="${r}" fill="none" stroke="#1f2925" stroke-width="10"/><circle cx="90" cy="90" r="${r}" fill="none" stroke="#3fd68a" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 90 90)"/>`};
 
 const render=()=>{
+ $('crs').innerHTML=COURSES.map(c=>`<button data-c="${c.id}" class="${c===cur?'on':''}" aria-pressed="${c===cur}">${c.short}</button>`).join('');
+ document.title=cur.short+' GPS';
  const H=hole(h);
  $('hn').textContent='Hole '+h;
  $('hp').textContent=(H.par?'Par '+H.par:'Par –')+(H.check?' · pins unconfirmed':'');
@@ -157,8 +168,10 @@ const render=()=>{
  const c=H.green.c||H.green.f;const dc=pos&&c?dist(pos,c):null;
  $('dc').textContent=dc==null?'–':Math.round(dc);
  ring(dc==null?0:Math.min(1,dc/230));
+ const pk=dc==null?null:pickFor(dc);
  if(dc==null||!P.length){$('pick').innerHTML='<span class="det">Distances show once GPS has a fix.</span>'}
- else{const p=pickFor(dc),t=tip(p,dc);$('pick').innerHTML=`<div class="club">${p.n}</div><div class="sw"><span class="pct">${t.pct}%</span><span>${t.name}</span></div><div class="meter"><i style="width:${Math.min(110,t.pct)/1.1}%"></i><b></b></div><span class="det">${t.det}</span>`}
+ else if(!pk){$('pick').innerHTML='<span class="det">Further than any club. Advice shows inside 400 m.</span>'}
+ else{const p=pk,t=tip(p,dc);$('pick').innerHTML=`<div class="club">${p.n}</div><div class="sw"><span class="pct">${t.pct}%</span><span>${t.name}</span></div><div class="meter"><i style="width:${Math.min(110,t.pct)/1.1}%"></i><b></b></div><span class="det">${t.det}</span>`}
  $('hzh').hidden=!H.hazards.length;
  $('hz').innerHTML=H.hazards.map(z=>{const a=pos&&z.f?Math.round(dist(pos,z.f)):'–',b=pos&&z.b?Math.round(dist(pos,z.b)):'–';
   return `<div class="hz"><div>${esc(z.name||'Hazard')}</div><span><small>Reach</small><b>${a}</b></span><span><small>Carry</small><b>${b}</b></span></div>`}).join('');
@@ -171,14 +184,20 @@ const render=()=>{
  $('out').value=JSON.stringify(exportCourse(),null,1);
  // suggest switching hole when standing on another tee
  let near=null;if(pos)for(let n=1;n<=count();n++){const t=hole(n).tee;if(n!==h&&t&&dist(pos,t)<25)near=n}
- $('sug').classList.toggle('on',!!near);if(near){$('sugt').textContent=`Looks like you're on the ${near} tee`;$('sugb').dataset.n=near}
+ // standing at the other course? offer to switch
+ let other=null;if(pos){const m=mid(course);if(!m||dist(pos,m)>1500)other=COURSES.find(c=>c!==cur&&data[c.id]&&mid(data[c.id])&&dist(pos,mid(data[c.id]))<1500)}
+ $('sug').classList.toggle('on',!!(near||other));$('sugb').dataset.n='';$('sugb').dataset.c='';
+ if(other){$('sugt').textContent=`Looks like you're at ${other.short}`;$('sugb').dataset.c=other.id}
+ else if(near){$('sugt').textContent=`Looks like you're on the ${near} tee`;$('sugb').dataset.n=near}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const exportCourse=()=>{const out=[];for(let n=1;n<=count();n++){const H=hole(n);if(H.tee||Object.keys(H.green).length)out.push(H)}return{name:course.name,holes:out}};
 
 const go=n=>{h=Math.min(count(),Math.max(1,n));save();render()};
 $('prev').onclick=()=>go(h-1);$('next').onclick=()=>go(h+1);
-$('sugb').onclick=e=>go(+e.target.dataset.n);
+const use=id=>{const c=COURSES.find(x=>x.id===id);if(!c||c===cur)return;save();cur=c;load();course=data[c.id]||{name:c.short,holes:[]};try{localStorage.setItem('course',c.id)}catch(e){}go(h)};
+$('crs').onclick=e=>{const b=e.target.closest('[data-c]');if(b)use(b.dataset.c)};
+$('sugb').onclick=e=>{const d=e.target.dataset;if(d.c)use(d.c);else go(+d.n)};
 $('mark').onclick=()=>{mark=mark?null:pos;save();render()};
 
 // GPS
@@ -206,7 +225,7 @@ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
 $('clr').onclick=()=>{delete local[h];save();render();msg('Cleared hole '+h)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);msg('Copied')}catch(e){$('out').select();msg('Select all and copy')}};
 
-Promise.all([fetch('course.json').then(r=>r.json()).catch(()=>course),fetch('clubs.json').then(r=>r.json()).catch(()=>[])]).then(([c,k])=>{course=c;clubs=k;prep();go(h)});
+Promise.all([...COURSES.map(c=>fetch(c.file).then(r=>r.json()).catch(()=>({name:c.short,holes:[]}))),fetch('clubs.json').then(r=>r.json()).catch(()=>[])]).then(r=>{clubs=r.pop();COURSES.forEach((c,i)=>data[c.id]=r[i]);course=data[cur.id];prep();go(h)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
