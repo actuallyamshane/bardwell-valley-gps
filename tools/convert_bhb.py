@@ -1,4 +1,4 @@
-import json,math,sys
+import json,math,sys,os
 src,dst=sys.argv[1],sys.argv[2]
 d=json.load(open(src))
 lat0=d['center'][0]
@@ -27,5 +27,5 @@ for h in d['holes']:
     for z in d['hazards']:
         if z['type'] in ('water','creek'): scan(z.get('name') or z['type'].title(),z['pts'])
     holes.append({'n':h['n'],'par':h['par'],'tee':r6(h['tee']),'green':{'f':r6(pts[0]),'c':r6(g),'b':r6(pts[-1])},'hazards':hz,'note':h.get('notes',''),'check':h['conf']=='low'})
-json.dump({'name':d['name'],'source':'bhb-gps public/courses/bardwell-valley.json v'+d['version'],'holes':holes},open(dst,'w'),indent=1)
+json.dump({'name':d['name'],'short':d.get('short') or d['name'].replace(' Golf Club',''),'source':'bhb-gps public/courses/'+os.path.basename(src)+' v'+d['version'],'holes':holes},open(dst,'w'),indent=1)
 for h in holes: print(h['n'],h['par'],[z['name'] for z in h['hazards']],'CHECK' if h['check'] else '')
