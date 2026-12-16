@@ -1,4 +1,823 @@
 {
-  "name": "Bardwell Valley Golf Club",
-  "holes": []
+ "name": "Bardwell Valley Golf Club",
+ "source": "bhb-gps public/courses/bardwell-valley.json v1.0.0",
+ "holes": [
+  {
+   "n": 1,
+   "par": 3,
+   "tee": [
+    -33.9394683,
+    151.124454
+   ],
+   "green": {
+    "f": [
+     -33.9391218,
+     151.1233373
+    ],
+    "c": [
+     -33.9391551,
+     151.1232133
+    ],
+    "b": [
+     -33.939171,
+     151.1230919
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9392175,
+      151.1234245
+     ],
+     "b": [
+      -33.9392353,
+      151.123282
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9390499,
+      151.123425
+     ],
+     "b": [
+      -33.9390399,
+      151.1233467
+     ]
+    },
+    {
+     "name": "Bardwell Creek",
+     "f": [
+      -33.9391896,
+      151.1240032
+     ],
+     "b": [
+      -33.9392568,
+      151.1236588
+     ]
+    }
+   ],
+   "note": "Over Bardwell Creek \u00b7 bunkers short-right and back-left \u00b7 bush left and long \u00b7 miss short-right",
+   "check": false
+  },
+  {
+   "n": 2,
+   "par": 4,
+   "tee": [
+    -33.9391414,
+    151.1225288
+   ],
+   "green": {
+    "f": [
+     -33.9369264,
+     151.1243371
+    ],
+    "c": [
+     -33.9368237,
+     151.1243713
+    ],
+    "b": [
+     -33.9367329,
+     151.1244352
+    ]
+   },
+   "hazards": [],
+   "note": "Fairway falls left to right, trees right \u00b7 blind second: aim at the left half of the rise \u00b7 bunker right of green",
+   "check": false
+  },
+  {
+   "n": 3,
+   "par": 3,
+   "tee": [
+    -33.9370163,
+    151.123967
+   ],
+   "green": {
+    "f": [
+     -33.9361167,
+     151.124539
+    ],
+    "c": [
+     -33.9359931,
+     151.1246505
+    ],
+    "b": [
+     -33.935887,
+     151.1247722
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9361401,
+      151.1244283
+     ],
+     "b": [
+      -33.9360744,
+      151.1244555
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9362087,
+      151.1245594
+     ],
+     "b": [
+      -33.9361377,
+      151.1245968
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9361083,
+      151.1246796
+     ],
+     "b": [
+      -33.9360937,
+      151.1247485
+     ]
+    },
+    {
+     "name": "Pond",
+     "f": [
+      -33.9365919,
+      151.1241898
+     ],
+     "b": [
+      -33.9363018,
+      151.1243135
+     ]
+    }
+   ],
+   "note": "Elevated tee over the pond \u00b7 big undulating green, three bunkers short plus one right \u00b7 trees around",
+   "check": false
+  },
+  {
+   "n": 4,
+   "par": 4,
+   "tee": [
+    -33.9357244,
+    151.1250448
+   ],
+   "green": {
+    "f": [
+     -33.9386821,
+     151.1236434
+    ],
+    "c": [
+     -33.9387663,
+     151.1235828
+    ],
+    "b": [
+     -33.9388563,
+     151.1235321
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9367823,
+      151.1245062
+     ],
+     "b": [
+      -33.9368726,
+      151.1244659
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9361377,
+      151.1245968
+     ],
+     "b": [
+      -33.9362087,
+      151.1245594
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9360498,
+      151.1247402
+     ],
+     "b": [
+      -33.9361083,
+      151.1246796
+     ]
+    }
+   ],
+   "note": "Thread the drive through the trees to the right side for run \u00b7 ground under repair right of green, steep drop left",
+   "check": false
+  },
+  {
+   "n": 5,
+   "par": 4,
+   "tee": [
+    -33.9389714,
+    151.1240644
+   ],
+   "green": {
+    "f": [
+     -33.9369342,
+     151.1253258
+    ],
+    "c": [
+     -33.9368402,
+     151.1253068
+    ],
+    "b": [
+     -33.9367541,
+     151.1252989
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9369286,
+      151.1252384
+     ],
+     "b": [
+      -33.9368596,
+      151.1252301
+     ]
+    }
+   ],
+   "note": "Narrow: trees left, Bardwell Creek and trees right \u00b7 laying up beats going for it \u00b7 sloping green, bunker front-left",
+   "check": false
+  },
+  {
+   "n": 6,
+   "par": 3,
+   "tee": [
+    -33.9375183,
+    151.1257175
+   ],
+   "green": {
+    "f": [
+     -33.936499,
+     151.1256213
+    ],
+    "c": [
+     -33.9363563,
+     151.1255115
+    ],
+    "b": [
+     -33.9362164,
+     151.1253917
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.936572,
+      151.1256125
+     ],
+     "b": [
+      -33.9364909,
+      151.1255386
+     ]
+    }
+   ],
+   "note": "Uphill \u00b7 front bunker, trees right \u00b7 take enough club",
+   "check": false
+  },
+  {
+   "n": 7,
+   "par": 3,
+   "tee": [
+    -33.9360122,
+    151.1255319
+   ],
+   "green": {
+    "f": [
+     -33.9365318,
+     151.1265149
+    ],
+    "c": [
+     -33.9365795,
+     151.1266214
+    ],
+    "b": [
+     -33.9366055,
+     151.1267432
+    ]
+   },
+   "hazards": [],
+   "note": "Trees left \u00b7 anything long or right runs over the hill",
+   "check": false
+  },
+  {
+   "n": 8,
+   "par": 4,
+   "tee": [
+    -33.9363571,
+    151.1273231
+   ],
+   "green": {
+    "f": [
+     -33.9382896,
+     151.1256079
+    ],
+    "c": [
+     -33.9383859,
+     151.1255434
+    ],
+    "b": [
+     -33.9384698,
+     151.1254509
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9376067,
+      151.1259419
+     ],
+     "b": [
+      -33.9376837,
+      151.1258835
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9380391,
+      151.1255723
+     ],
+     "b": [
+      -33.9380914,
+      151.1255217
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9380973,
+      151.1255087
+     ],
+     "b": [
+      -33.9382102,
+      151.1254682
+     ]
+    },
+    {
+     "name": "Bardwell Creek",
+     "f": [
+      -33.9377613,
+      151.125804
+     ],
+     "b": [
+      -33.9377613,
+      151.125804
+     ]
+    }
+   ],
+   "note": "Elevated tee; the drive only needs to reach halfway \u00b7 trouble right for a slice \u00b7 fairway bunker and big trees left \u00b7 sloping green",
+   "check": true
+  },
+  {
+   "n": 9,
+   "par": 3,
+   "tee": [
+    -33.9392886,
+    151.1245603
+   ],
+   "green": {
+    "f": [
+     -33.9385625,
+     151.1249976
+    ],
+    "c": [
+     -33.9384726,
+     151.125088
+    ],
+    "b": [
+     -33.9383825,
+     151.1251592
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9385233,
+      151.1249377
+     ],
+     "b": [
+      -33.9384622,
+      151.1249313
+     ]
+    }
+   ],
+   "note": "Short but tight \u00b7 creek and bunker left \u00b7 a shot landing right of centre can feed on",
+   "check": false
+  },
+  {
+   "n": 10,
+   "par": 4,
+   "tee": [
+    -33.937924,
+    151.1251052
+   ],
+   "green": {
+    "f": [
+     -33.9362033,
+     151.1279203
+    ],
+    "c": [
+     -33.9360942,
+     151.1280044
+    ],
+    "b": [
+     -33.9359902,
+     151.1281553
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9375631,
+      151.1258914
+     ],
+     "b": [
+      -33.9375035,
+      151.1259752
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9376694,
+      151.1258505
+     ],
+     "b": [
+      -33.937619,
+      151.1259547
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9362258,
+      151.1278157
+     ],
+     "b": [
+      -33.9361841,
+      151.1278719
+     ]
+    },
+    {
+     "name": "Bardwell Creek",
+     "f": [
+      -33.9379004,
+      151.1254956
+     ],
+     "b": [
+      -33.9379004,
+      151.1254956
+     ]
+    }
+   ],
+   "note": "Trees right, slopes left off the tee \u00b7 blind uphill second: take one more club, aim just right of centre to miss the front bunker \u00b7 large, deep green",
+   "check": true
+  },
+  {
+   "n": 11,
+   "par": 3,
+   "tee": [
+    -33.9366115,
+    151.1280155
+   ],
+   "green": {
+    "f": [
+     -33.9358938,
+     151.1291087
+    ],
+    "c": [
+     -33.9358171,
+     151.1292571
+    ],
+    "b": [
+     -33.9357318,
+     151.1294005
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9360201,
+      151.1291241
+     ],
+     "b": [
+      -33.9359787,
+      151.129242
+     ]
+    }
+   ],
+   "note": "Elevated green, usually breezy \u00b7 trees both sides \u00b7 bunker right of green \u00b7 two-tier green",
+   "check": false
+  },
+  {
+   "n": 12,
+   "par": 3,
+   "tee": [
+    -33.9360958,
+    151.1293871
+   ],
+   "green": {
+    "f": [
+     -33.9352077,
+     151.1309619
+    ],
+    "c": [
+     -33.9351351,
+     151.1310784
+    ],
+    "b": [
+     -33.9350743,
+     151.1311826
+    ]
+   },
+   "hazards": [],
+   "note": "Tee on a hillside \u00b7 trees left and down the right \u00b7 domed green throws the ball off",
+   "check": false
+  },
+  {
+   "n": 13,
+   "par": 4,
+   "tee": [
+    -33.9352489,
+    151.1320468
+   ],
+   "green": {
+    "f": [
+     -33.9367126,
+     151.1288499
+    ],
+    "c": [
+     -33.9368102,
+     151.1287171
+    ],
+    "b": [
+     -33.9368787,
+     151.1285727
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9366868,
+      151.1287131
+     ],
+     "b": [
+      -33.9367094,
+      151.1287118
+     ]
+    },
+    {
+     "name": "Bardwell Creek",
+     "f": [
+      -33.9356117,
+      151.1316727
+     ],
+     "b": [
+      -33.9361713,
+      151.1304402
+     ]
+    }
+   ],
+   "note": "Risk and reward \u00b7 creek all down the left \u00b7 trees on the hill about 120 m out \u00b7 good drive leaves a short approach",
+   "check": false
+  },
+  {
+   "n": 14,
+   "par": 3,
+   "tee": [
+    -33.9365067,
+    151.1286019
+   ],
+   "green": {
+    "f": [
+     -33.9375189,
+     151.1280726
+    ],
+    "c": [
+     -33.9376006,
+     151.1278986
+    ],
+    "b": [
+     -33.9376691,
+     151.1277457
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9367094,
+      151.1285859
+     ],
+     "b": [
+      -33.9367737,
+      151.1285879
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9374573,
+      151.1279585
+     ],
+     "b": [
+      -33.9374999,
+      151.1278177
+     ]
+    },
+    {
+     "name": "Bardwell Creek",
+     "f": [
+      -33.9372339,
+      151.128391
+     ],
+     "b": [
+      -33.9372339,
+      151.128391
+     ]
+    }
+   ],
+   "note": "Bunkers behind the green \u00b7 check distance carefully (no club diagram for this hole)",
+   "check": true
+  },
+  {
+   "n": 15,
+   "par": 3,
+   "tee": [
+    -33.9368699,
+    151.127945
+   ],
+   "green": {
+    "f": [
+     -33.9377716,
+     151.1268949
+    ],
+    "c": [
+     -33.9378344,
+     151.1268332
+    ],
+    "b": [
+     -33.9378929,
+     151.1267495
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9377252,
+      151.1270118
+     ],
+     "b": [
+      -33.9378133,
+      151.1269892
+     ]
+    }
+   ],
+   "note": "One of the easier par 3s \u00b7 single front bunker",
+   "check": false
+  },
+  {
+   "n": 16,
+   "par": 4,
+   "tee": [
+    -33.9381142,
+    151.1264173
+   ],
+   "green": {
+    "f": [
+     -33.938989,
+     151.129567
+    ],
+    "c": [
+     -33.9390774,
+     151.1296149
+    ],
+    "b": [
+     -33.9391551,
+     151.1296665
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9390348,
+      151.1294476
+     ],
+     "b": [
+      -33.9391,
+      151.129414
+     ]
+    },
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9389138,
+      151.1296157
+     ],
+     "b": [
+      -33.9389774,
+      151.1297163
+     ]
+    }
+   ],
+   "note": "Dogleg right, uphill, tree-lined \u00b7 big hitters can cut the corner over the trees but OB markers on the hillside \u00b7 bunkers both sides of a back-to-front green",
+   "check": false
+  },
+  {
+   "n": 17,
+   "par": 4,
+   "tee": [
+    -33.9393206,
+    151.1297131
+   ],
+   "green": {
+    "f": [
+     -33.9387229,
+     151.1274102
+    ],
+    "c": [
+     -33.9386671,
+     151.1273352
+    ],
+    "b": [
+     -33.9385801,
+     151.1273097
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9386883,
+      151.127521
+     ],
+     "b": [
+      -33.9386402,
+      151.1275577
+     ]
+    }
+   ],
+   "note": "Dogleg left around the boundary \u00b7 keep it in play off the tee \u00b7 bunker right of green",
+   "check": false
+  },
+  {
+   "n": 18,
+   "par": 3,
+   "tee": [
+    -33.938334,
+    151.1261082
+   ],
+   "green": {
+    "f": [
+     -33.9392451,
+     151.1252103
+    ],
+    "c": [
+     -33.9393084,
+     151.1251064
+    ],
+    "b": [
+     -33.9393759,
+     151.1250218
+    ]
+   },
+   "hazards": [
+    {
+     "name": "Bunker",
+     "f": [
+      -33.9391813,
+      151.1251769
+     ],
+     "b": [
+      -33.9391933,
+      151.1250503
+     ]
+    }
+   ],
+   "note": "Back to the clubhouse \u00b7 large greenside bunker \u00b7 sloping green",
+   "check": false
+  }
+ ]
 }

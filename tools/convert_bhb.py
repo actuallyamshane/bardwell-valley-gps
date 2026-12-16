@@ -1,0 +1,31 @@
+import json,math,sys
+src,dst=sys.argv[1],sys.argv[2]
+d=json.load(open(src))
+lat0=d['center'][0]
+kx=111320*math.cos(math.radians(lat0));ky=110540
+xy=lambda p:(p[1]*kx,p[0]*ky)
+r6=lambda p:[round(p[0],7),round(p[1],7)]
+holes=[]
+for h in d['holes']:
+    start=h['bend'] or h['tee'];g=h['gc']
+    sx,sy=xy(start);gx,gy=xy(g);L=math.hypot(gx-sx,gy-sy);ux,uy=(gx-sx)/L,(gy-sy)/L
+    proj=lambda p:((xy(p)[0]-sx)*ux+(xy(p)[1]-sy)*uy)
+    pts=sorted(h['green'],key=proj)
+    # hazards along the whole tee->green line (and bend leg)
+    legs=[(h['tee'],h['bend'] or g)]+([(h['bend'],g)] if h['bend'] else [])
+    hz=[]
+    def scan(name,poly):
+        best=None
+        for a,b in legs:
+            ax,ay=xy(a);bx,by=xy(b);LL=math.hypot(bx-ax,by-ay);vx,vy=(bx-ax)/LL,(by-ay)/LL
+            near=[p for p in poly if 20<((xy(p)[0]-ax)*vx+(xy(p)[1]-ay)*vy)<LL-5 and abs(-(xy(p)[0]-ax)*vy+(xy(p)[1]-ay)*vx)<22]
+            if near:
+                near.sort(key=lambda p:math.hypot(xy(p)[0]-ax,xy(p)[1]-ay))
+                best={'name':name,'f':r6(near[0]),'b':r6(near[-1])};break
+        if best: hz.append(best)
+    for b in d['bunkers']: scan('Bunker',b)
+    for z in d['hazards']:
+        if z['type'] in ('water','creek'): scan(z.get('name') or z['type'].title(),z['pts'])
+    holes.append({'n':h['n'],'par':h['par'],'tee':r6(h['tee']),'green':{'f':r6(pts[0]),'c':r6(g),'b':r6(pts[-1])},'hazards':hz,'note':h.get('notes',''),'check':h['conf']=='low'})
+json.dump({'name':d['name'],'source':'bhb-gps public/courses/bardwell-valley.json v'+d['version'],'holes':holes},open(dst,'w'),indent=1)
+for h in holes: print(h['n'],h['par'],[z['name'] for z in h['hazards']],'CHECK' if h['check'] else '')
