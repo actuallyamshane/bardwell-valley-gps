@@ -69,6 +69,24 @@ select,input{font:16px Jost,sans-serif;background:var(--s2);color:var(--ink);bor
 textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 12px}
 .msg{font-size:13px;color:var(--g);min-height:20px}
+.sbar{position:sticky;top:0;z-index:5;background:#dde3df;color:#121a16;border:1px solid #b7c2bb;border-radius:18px;padding:5px 6px 3px;margin:8px 0 0;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.sbr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.sbr.pt{display:flex;align-items:center}.sbr[hidden]{display:none}
+.sb{min-height:36px;border-radius:10px;border:1px solid #b7c2bb;background:#f6f8f7;color:#121a16;padding:0;font-size:17px;position:relative}
+.sbr.pt .sb{flex:1}.sbr.pt .sb.x{flex:none;padding:0 10px;font-size:14px;background:transparent}
+.sb.par::after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#4b5a52}
+.sb.on{background:#0a7a3c;border-color:#0a7a3c;color:#fff}.sb.on::after{background:#fff}
+.sbl{flex:none;font-size:14px;font-weight:500;padding:0 4px}
+.sbs{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:24px;border:0;border-radius:0;background:none;color:#4b5a52;font-size:13px;padding:3px 4px 1px;text-align:left}
+.sbs b{color:#121a16;font-weight:600}
+#cardsec{scroll-margin-top:110px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles div{background:var(--s1);border-radius:18px;padding:10px 12px}
+.tiles small{display:block;font-size:12px;color:var(--mute)}.tiles b{font-size:28px;font-weight:300;line-height:1.1;display:block}
+table.card{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.card th,table.card td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.card th{font-size:12px;font-weight:500;color:var(--mute)}
+table.card tr.cur td{color:var(--g)}table.card tr.half td{font-weight:600}
 </style>
 </head>
 <body>
@@ -78,6 +96,11 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background
  <button class="nav" id="prev" aria-label="Previous hole">‹</button>
  <div class="hole"><b id="hn">Hole –</b><span id="hp">Loading course</span></div>
  <button class="nav" id="next" aria-label="Next hole">›</button>
+</div>
+<div class="sbar" id="sbar">
+ <div class="sbr" id="sbS" role="group" aria-label="Strokes on this hole"></div>
+ <div class="sbr pt" id="sbP" role="group" aria-label="Putts on this hole" hidden></div>
+ <button class="sbs" id="sbSum" aria-label="Go to score card"><span id="sbH">Tap your score for this hole</span><span id="sbR"></span></button>
 </div>
 <div class="acc" id="acc"><i></i><span>Waiting for GPS</span></div>
 <div class="suggest" id="sug"><span id="sugt"></span><button class="pri" id="sugb">Switch</button></div>
@@ -96,6 +119,15 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background
  <div class="shot"><div><small id="shl">Tap Mark at your ball, walk to where it finished</small><b id="shd">–</b></div><button id="mark" class="pri">Mark ball</button></div>
 </div>
 <div class="empty" id="empty" hidden>No pins for this hole yet. Open <b>Map the course</b> below, stand on each spot and save it.</div>
+
+<section id="cardsec">
+ <h2 id="cardh">Score card</h2>
+ <div class="tiles" id="tiles"></div>
+ <table class="card"><thead><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>Green in reg</th></tr></thead><tbody id="crows"></tbody></table>
+ <p class="note">Green in reg means on the green in par minus two (a par 4 in two). A card left for 8 hours starts fresh. Saved on this phone only.</p>
+ <div class="row"><button id="ccopy">Copy card</button><button id="cnew">New card</button><span id="cconf" hidden><button class="pri" id="cyes">Clear every score</button> <button id="cno">Keep</button></span></div>
+ <div class="msg" id="cmsg"></div>
+</section>
 
 <details id="setup">
  <summary>Map the course</summary>
@@ -155,6 +187,7 @@ const pickFor=v=>v<=400?P.find(x=>v>=x.lo&&v<=x.hi):null;
 const ring=f=>{const r=80,L=2*Math.PI*r;$('ring').innerHTML=`<circle cx="90" cy="90" r="${r}" fill="none" stroke="#1f2925" stroke-width="10"/><circle cx="90" cy="90" r="${r}" fill="none" stroke="#3fd68a" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 90 90)"/>`};
 
 const render=()=>{
+ renderScore();
  $('crs').innerHTML=COURSES.map(c=>`<button data-c="${c.id}" class="${c===cur?'on':''}" aria-pressed="${c===cur}">${c.short}</button>`).join('');
  document.title=cur.short+' GPS';
  const H=hole(h);
@@ -191,11 +224,52 @@ const render=()=>{
  else if(near){$('sugt').textContent=`Looks like you're on the ${near} tee`;$('sugb').dataset.n=near}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// score card: strokes then putts per hole, kept per course on this phone
+const STALE=8*3600*1000;
+let card=null,asking=null,sbKey='';
+const loadCard=()=>{try{card=JSON.parse(localStorage.getItem(cur.key+'card')||'null')}catch(e){card=null}asking=null};
+const saveCard=()=>{try{localStorage.setItem(cur.key+'card',JSON.stringify(card))}catch(e){}};
+const gir=(s,p,par)=>!s||p==null||!par?null:(p>0?s-p:s)<=par-2;
+const tp=n=>n===0?'E':(n>0?'+':'')+n;
+const setScore=(n,s,p)=>{const now=Date.now();if(!card||now-(card.upd||0)>STALE)card={start:now,upd:now,holes:{}};card.holes[n]={s,p};card.upd=now;saveCard()};
+const tot=()=>{const o={played:0,strokes:0,par:0,putts:0,gir:0};if(card)for(const[n,e]of Object.entries(card.holes)){const par=hole(+n).par;if(!par)continue;o.played++;o.strokes+=e.s;o.par+=par;o.putts+=e.p||0;if(gir(e.s,e.p,par))o.gir++}o.toPar=o.strokes-o.par;return o};
+const renderScore=()=>{
+ const H=hole(h),e=card&&card.holes[h],ask=asking&&asking.h===h?asking.s:null;
+ // GPS fixes re-render about once a second; only rebuild the bar when it changed so a tap isn't lost
+ const key=JSON.stringify([cur.id,h,H.par,ask,card&&card.upd,count()]);if(key===sbKey)return;sbKey=key;
+ $('sbS').hidden=ask!=null;$('sbP').hidden=ask==null;
+ if(ask==null)$('sbS').innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>`<button class="sb${e&&e.s===n?' on':''}${n===H.par?' par':''}" data-s="${n}" aria-pressed="${!!(e&&e.s===n)}" aria-label="${n} strokes${n===H.par?' (par)':''}">${n}</button>`).join('');
+ else $('sbP').innerHTML=`<span class="sbl">${ask} · putts?</span>`+Array.from({length:Math.min(4,ask-1)+1},(_,i)=>i).map(n=>`<button class="sb${e&&e.s===ask&&e.p===n?' on':''}" data-p="${n}" aria-label="${n} putts">${n}${n===4?'+':''}</button>`).join('')+(e?'<button class="sb x" data-p="clear">Clear</button>':'')+'<button class="sb x" data-p="back" aria-label="Back">✕</button>';
+ if(e){const g=gir(e.s,e.p,H.par);$('sbH').innerHTML=`Score <b>${e.s}</b>${H.par?` (${tp(e.s-H.par)})`:''}`+(e.p!=null?` · ${e.p} putt${e.p===1?'':'s'} · ${g?'GIR ✓':'no GIR'}`:'')}
+ else $('sbH').textContent=ask!=null?'Pick your putts, or ✕ to go back':'Tap your score for this hole';
+ const t=tot();$('sbR').innerHTML=t.played?`Round <b>${tp(t.toPar)}</b> · ${t.played} ${t.played===1?'hole':'holes'} ›`:'Card ›';
+ // card section
+ $('cardh').textContent='Score card · '+cur.short;
+ $('tiles').innerHTML=t.played?`<div><small>Score</small><b>${t.strokes}</b><small>${tp(t.toPar)}</small></div><div><small>Putts</small><b>${t.putts}</b><small>${(t.putts/t.played).toFixed(1)} a hole</small></div><div><small>Greens</small><b>${t.gir}/${t.played}</b><small>${Math.round(100*t.gir/t.played)}%</small></div>`:'';
+ let rows='',fs=0,fp=0;const N=count();
+ for(let n=1;n<=N;n++){const par=hole(n).par,x=card&&card.holes[n],g=x?gir(x.s,x.p,par):null;
+  rows+=`<tr${n===h?' class="cur"':''}><td>${n}</td><td>${par||'–'}</td><td>${x?`<b>${x.s}</b>${par?' '+tp(x.s-par):''}`:'–'}</td><td>${x&&x.p!=null?x.p:'–'}</td><td>${g==null?'–':g?'✓':'✗'}</td></tr>`;
+  if(x&&par){fs+=x.s;fp+=par}
+  if(n===9||n===N){rows+=`<tr class="half"><td>${n===9?'Out':'In'}</td><td colspan="4">${fs?`${fs} (${tp(fs-fp)})`:'–'}</td></tr>`;fs=fp=0}}
+ $('crows').innerHTML=rows;
+};
+$('sbar').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.s){const n=+b.dataset.s;if(n===1){setScore(h,1,0);asking=null}else asking={h,s:n}}
+ else if(b.dataset.p){if(b.dataset.p==='clear'){delete card.holes[h];card.upd=Date.now();saveCard()}else if(b.dataset.p!=='back')setScore(h,asking.s,+b.dataset.p);asking=null}
+ else if(b.id==='sbSum'){$('cardsec').scrollIntoView({behavior:'smooth'});return}
+ renderScore()};
+const cmsg=t=>{$('cmsg').textContent=t;setTimeout(()=>{if($('cmsg').textContent===t)$('cmsg').textContent=''},3000)};
+$('ccopy').onclick=async()=>{const t=tot(),lines=Object.entries(card?card.holes:{}).sort((a,b)=>a[0]-b[0]).map(([n,e])=>`${n}\tpar ${hole(+n).par}\t${e.s}\t${e.p??''}\t${gir(e.s,e.p,hole(+n).par)?'GIR':''}`);
+ const txt=`${cur.short} · ${new Date(card?card.start:Date.now()).toLocaleDateString('en-AU')}\nScore ${t.strokes} (${tp(t.toPar)}) over ${t.played} holes · ${t.putts} putts · GIR ${t.gir}/${t.played}\n`+lines.join('\n');
+ try{await navigator.clipboard.writeText(txt);cmsg('Copied')}catch(e){cmsg('Copy not allowed here')}};
+$('cnew').onclick=()=>{$('cconf').hidden=false};$('cno').onclick=()=>{$('cconf').hidden=true};
+$('cyes').onclick=()=>{card=null;saveCard();$('cconf').hidden=true;renderScore();cmsg('New card started')};
 const exportCourse=()=>{const out=[];for(let n=1;n<=count();n++){const H=hole(n);if(H.tee||Object.keys(H.green).length)out.push(H)}return{name:course.name,holes:out}};
 
 const go=n=>{h=Math.min(count(),Math.max(1,n));save();render()};
 $('prev').onclick=()=>go(h-1);$('next').onclick=()=>go(h+1);
-const use=id=>{const c=COURSES.find(x=>x.id===id);if(!c||c===cur)return;save();cur=c;load();course=data[c.id]||{name:c.short,holes:[]};try{localStorage.setItem('course',c.id)}catch(e){}go(h)};
+const use=id=>{const c=COURSES.find(x=>x.id===id);if(!c||c===cur)return;save();cur=c;load();loadCard();course=data[c.id]||{name:c.short,holes:[]};try{localStorage.setItem('course',c.id)}catch(e){}go(h)};
 $('crs').onclick=e=>{const b=e.target.closest('[data-c]');if(b)use(b.dataset.c)};
 $('sugb').onclick=e=>{const d=e.target.dataset;if(d.c)use(d.c);else go(+d.n)};
 $('mark').onclick=()=>{mark=mark?null:pos;save();render()};
@@ -225,6 +299,7 @@ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
 $('clr').onclick=()=>{delete local[h];save();render();msg('Cleared hole '+h)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);msg('Copied')}catch(e){$('out').select();msg('Select all and copy')}};
 
+loadCard();
 Promise.all([...COURSES.map(c=>fetch(c.file).then(r=>r.json()).catch(()=>({name:c.short,holes:[]}))),fetch('clubs.json').then(r=>r.json()).catch(()=>[])]).then(r=>{clubs=r.pop();COURSES.forEach((c,i)=>data[c.id]=r[i]);course=data[cur.id];prep();go(h)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
